@@ -854,7 +854,7 @@ export class CacheManager {
   async cacheJob(pipelineSlug: string, buildNumber: number, jobId: string, job: any): Promise<void> {
     // Determine TTL based on job state
     let ttlSeconds: number
-    if (["passed", "failed", "canceled"].includes(job.state)) {
+    if (["passed", "failed", "canceled"].includes(job.state?.toLowerCase())) {
       // Finished jobs are immutable - cache for 24 hours (effectively forever)
       ttlSeconds = 24 * 60 * 60
     } else {
