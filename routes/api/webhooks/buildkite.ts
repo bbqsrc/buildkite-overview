@@ -236,8 +236,9 @@ async function handleJobScheduled(cacheManager: any, job: any, pipelineSlug?: st
     return
   }
   try {
-    // Cache the job data
-    await cacheManager.cacheJob(pipelineSlug, buildNumber, job.id, job)
+    // Invalidate job cache instead of overwriting with incomplete webhook data
+    // The webhook job has minimal fields compared to GraphQL, so we just invalidate
+    // and let the next UI request fetch fresh complete data
     await cacheManager.updateJobStatus(job.id, "scheduled", pipelineSlug, buildNumber)
   } catch (error) {
     console.error("Error updating job status:", error)
@@ -250,8 +251,9 @@ async function handleJobStarted(cacheManager: any, job: any, pipelineSlug?: stri
     return
   }
   try {
-    // Cache the updated job data
-    await cacheManager.cacheJob(pipelineSlug, buildNumber, job.id, job)
+    // Invalidate job cache instead of overwriting with incomplete webhook data
+    // The webhook job has minimal fields compared to GraphQL, so we just invalidate
+    // and let the next UI request fetch fresh complete data
     await cacheManager.updateJobStatus(job.id, "started", pipelineSlug, buildNumber)
   } catch (error) {
     console.error("Error updating job status:", error)
@@ -264,8 +266,9 @@ async function handleJobFinished(cacheManager: any, job: any, pipelineSlug?: str
     return
   }
   try {
-    // Cache the finished job data (will be cached for 24h since it's immutable)
-    await cacheManager.cacheJob(pipelineSlug, buildNumber, job.id, job)
+    // Invalidate job cache instead of overwriting with incomplete webhook data
+    // The webhook job has minimal fields compared to GraphQL, so we just invalidate
+    // and let the next UI request fetch fresh complete data with the finished state
     await cacheManager.updateJobStatus(job.id, job.state, pipelineSlug, buildNumber)
   } catch (error) {
     console.error("Error updating job status:", error)

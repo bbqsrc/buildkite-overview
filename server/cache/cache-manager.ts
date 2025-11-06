@@ -1034,6 +1034,15 @@ export class CacheManager {
     // Invalidate memory cache for this specific job if it's cached
     const memKey = `job-${pipelineSlug}-${buildNumber}-${jobId}`
     this.memoryCache.delete(memKey)
+
+    // Invalidate job log cache as well since the log may have been updated
+    const logMemKey = `job-log-${pipelineSlug}-${buildNumber}-${jobId}`
+    this.memoryCache.delete(logMemKey)
+
+    // Also invalidate database cache by expiring it immediately
+    // This ensures the next request fetches fresh data from GraphQL
+    this.db.invalidateCachedJob(pipelineSlug, buildNumber, jobId)
+    this.db.invalidateCachedJobLog(pipelineSlug, buildNumber, jobId)
   }
 
   async updateAgentStatus(agentId: string, connectionState: string, timestamp?: string): Promise<void> {

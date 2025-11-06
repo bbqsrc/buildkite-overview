@@ -291,6 +291,20 @@ export class CacheDB {
       .map((row: any) => JSON.parse(row.data_json))
   }
 
+  invalidateCachedJob(pipelineSlug: string, buildNumber: number, jobId: string): void {
+    // Set expires_at to 0 to immediately expire this job cache entry
+    this.db
+      .prepare("UPDATE cache_jobs SET expires_at = 0 WHERE pipeline_slug = ? AND build_number = ? AND job_id = ?")
+      .run(pipelineSlug, buildNumber, jobId)
+  }
+
+  invalidateCachedJobLog(pipelineSlug: string, buildNumber: number, jobId: string): void {
+    // Set expires_at to 0 to immediately expire this job log cache entry
+    this.db
+      .prepare("UPDATE cache_job_logs SET expires_at = 0 WHERE pipeline_slug = ? AND build_number = ? AND job_id = ?")
+      .run(pipelineSlug, buildNumber, jobId)
+  }
+
   // Job log cache operations
   cacheJobLog(pipelineSlug: string, buildNumber: number, jobId: string, logContent: string, ttlSeconds: number): void {
     const now = Date.now()
